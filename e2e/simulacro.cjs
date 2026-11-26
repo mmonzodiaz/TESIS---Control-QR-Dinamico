@@ -54,17 +54,17 @@ async function activate(browser, rut, clave, tag) {
   await typePin(page);
   await page.getByText("Repite tu PIN").waitFor();
   await typePin(page);
-  await page.getByRole("button", { name: /Mostrar mi QR/ }).waitFor({ timeout: 30000 });
+  await page.getByRole("button", { name: /Compartir identidad/ }).waitFor({ timeout: 30000 });
   return page;
 }
 
 let qrCounter = 0;
 /** Cerrar y volver a abrir genera un QR nuevo, como dice el guion. La app pide el PIN antes de cada QR. */
 async function freshQr(phone, tag, scale = "css") {
-  await phone.getByRole("button", { name: /Mostrar mi QR/ }).click();
+  await phone.getByRole("button", { name: /Compartir identidad/ }).click();
   await phone.getByRole("dialog", { name: "Confirma tu PIN" }).waitFor();
   await typePin(phone);
-  await phone.getByRole("dialog", { name: "Tu código QR" }).waitFor();
+  await phone.getByRole("dialog", { name: "Compartir identidad" }).waitFor();
   const file = path.join(c.OUT, `qr-${tag}-${++qrCounter}.png`);
   await c.sleep(300);
   await phone.screenshot({ path: file, scale }); // la pantalla completa, con su margen blanco, como la ve una cámara

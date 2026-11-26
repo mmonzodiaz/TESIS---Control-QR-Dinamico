@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Ban, CalendarDays, ClipboardList, LogOut, Menu, QrCode, ScanLine, UsersRound, X } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { AvisoNoOficial } from "./AvisoNoOficial";
 import { BrandMark } from "./BrandMark";
 import type { Role } from "../api";
 
@@ -75,7 +76,10 @@ export function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="min-h-screen pt-14 lg:pl-[240px] lg:pt-0">
-        <div className="mx-auto max-w-[1120px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">{children}</div>
+        <div className="mx-auto max-w-[1120px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+          {children}
+          <AvisoNoOficial className="mt-10 border-t border-line pt-4" />
+        </div>
       </main>
     </div>
   );

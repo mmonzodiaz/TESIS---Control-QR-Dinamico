@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at": "2026-11-07T21:37:11Z",
-    "platform": "Windows_NT 10.0.26300 / Node v24.19.0"
+    "generated_at": "2026-11-26T02:06:40Z",
+    "platform": "Windows_NT 10.0.26300 / Node v26.13.1"
   },
   "database": "SQLite",
   "axe_version": "4.10.3",

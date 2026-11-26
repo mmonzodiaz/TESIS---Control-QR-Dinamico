@@ -371,10 +371,20 @@ def revocation_list(key_dir: pathlib.Path = DEFAULT_DIR, now: int | None = None)
     return sign_revocation_list(ensure_issuer_keys(key_dir), now if now is not None else int(time.time()), ids)
 
 
+# Rostros generados por IA (StyleGAN2), de dominio publico: ver fotos_demo/FUENTES.md. Si falta el
+# archivo de una persona, se usa el avatar dibujado de siempre.
+DEMO_PHOTOS_DIR = pathlib.Path(__file__).with_name("fotos_demo")
+
+
+def demo_photo(rut: str) -> Image.Image:
+    path = DEMO_PHOTOS_DIR / f"{rut}.jpg"
+    return Image.open(path) if path.exists() else demo_avatar(rut)
+
+
 def seed_demo_padron(key_dir: pathlib.Path = DEFAULT_DIR) -> list[tuple[str, str, str]]:
     ensure_issuer_keys(key_dir)
     for name, rut, code in DEMO_PEOPLE:
-        add_person(name, rut, compress_photo(demo_avatar(rut)), code, key_dir)
+        add_person(name, rut, compress_photo(demo_photo(rut)), code, key_dir)
     return DEMO_PEOPLE
 
 

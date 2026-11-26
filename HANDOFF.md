@@ -611,7 +611,23 @@ porque el repo se movió de carpeta después de crear el `.venv`: recrearlo con
   (1 de 2, 2 de 2); PIN con puntos y teclado numérico (`components/PinPad.tsx`); la cédula como
   documento en proporción ID-1 con fondo de guilloche, NOMBRE / RUN / EMISIÓN
   (`components/CedulaCard.tsx`); "Mostrar mi QR" como acción principal y QR a pantalla completa con
-  aviso de brillo y pantalla encendida (`pages/CedulaView.tsx`).
+  aviso de brillo y pantalla encendida (`pages/CedulaView.tsx`). Desde el 2026-11-25 se parece a la app
+  oficial, sin su marca:
+  - inicio: título «Cédula de Identidad» con «Última actualización el …», el carnet, filas de datos (fecha de
+    emisión, RUN y estado; la cédula simulada no tiene vencimiento ni número de documento) y el botón en
+    píldora «Compartir identidad», fijo abajo;
+  - pantalla de compartir: foto grande arriba con una franja oscura (nombre y RUN), la indicación y el QR.
+
+  No se agregaron las pestañas «Escanear», «Actividad» y «Más», porque el prototipo no tiene esas funciones.
+  También desde el 2026-11-25:
+  - la app del titular usa la paleta `.tema-titular` de `index.css`: azul `#4466d6`, rojo de acento `#c03f58` y
+    fondo lavanda, tomados de fotos de la app oficial y verificados con contraste AA. El guardia y el admin
+    no cambian;
+  - las personas demo tienen rostros generados por IA, de dominio público (`backend/scripts/fotos_demo/`,
+    con la fuente y la licencia en `FUENTES.md`), y la app los marca con «Imagen generada por IA»;
+  - todas las pantallas llevan el aviso «Sistema no oficial…» (`components/AvisoNoOficial.tsx`).
+  El formato del QR y la validación no cambian; el `simulacro` (33 de 33, con lectura por cámara) y la
+  auditoría (0 infracciones) pasan.
 - **Escáner**: panel del resultado pintado según el veredicto (verde, rojo, azul pendiente, ámbar
   sin conexión), contador de ingresos y rechazos de la sesión, indicador de pistola conectada,
   barra superior en dos filas para celular. Sin red: aviso "Sin conexión · copia de hace N min" (o

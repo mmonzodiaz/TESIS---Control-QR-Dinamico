@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Loader2, Lock, ShieldX } from "lucide-react";
 import { api, ApiError } from "../api";
+import { AvisoNoOficial } from "../components/AvisoNoOficial";
 import { CedulaBrand, CedulaCard } from "../components/CedulaCard";
+import { documentDate } from "../documentDate";
 import { PinPad } from "../components/PinPad";
 import { b64encode, credentialId, devicePublicKey, newSecretKey } from "../credential";
 import { formatRut, isValidRut } from "../rut";
@@ -526,13 +528,14 @@ export function CedulaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper px-4 pb-10 pt-[max(20px,env(safe-area-inset-top))]">
+    <div className={`tema-titular min-h-screen bg-paper px-4 pt-[max(20px,env(safe-area-inset-top))] ${wallet ? "pb-32" : "pb-10"}`}>
       <div className="mx-auto w-full max-w-[420px]">
         <header className="mb-6 flex items-center justify-between gap-3">
           {wallet ? (
+            // Como la app oficial: el título del documento y la fecha de su última actualización.
             <div className="min-w-0 leading-tight">
-              <p className="text-[14px] font-medium text-ink-2">Hola,</p>
-              <p className="truncate text-[20px] font-extrabold text-ink">{wallet.identity.name.split(" ")[0]}</p>
+              <h1 className="truncate text-[22px] font-extrabold text-ink">Cédula de Identidad</h1>
+              <p className="tnum text-[14px] font-medium text-ink-2">Última actualización el {documentDate(wallet.identity.issuedAt)}</p>
             </div>
           ) : (
             <CedulaBrand />
@@ -554,6 +557,7 @@ export function CedulaPage() {
           )}
           {content}
         </main>
+        <AvisoNoOficial className="mt-8" />
       </div>
     </div>
   );

@@ -23,6 +23,7 @@
   --color-brand: #2f62e9;
   --color-brand-strong: #2450c4;
   --color-card: #1d3f9c;
+  --color-accent: #c03f58;
 
   --color-ok: #117a46;
   --color-ok-soft: #dff4e7;
@@ -38,6 +39,23 @@
   --shadow-soft: 0 1px 2px rgba(20, 32, 57, .05), 0 4px 14px rgba(20, 32, 57, .06);
   --shadow-card: 0 12px 26px rgba(29, 63, 156, .24);
   --shadow-cta: 0 8px 18px rgba(47, 98, 233, .26);
+}
+
+/*
+  Tema de la app del titular (/mi-cedula): azules y rojos tomados de fotos de la app oficial
+  (2026-11-25), sin su marca. El azul del botón (#4466d6) y el fondo lavanda vienen de esas fotos; el rojo
+  de acento (--color-accent, #c03f58) es el de su ícono activo, oscurecido para cumplir AA con texto blanco.
+  Solo cambia la vista de la cédula: el guardia y el admin siguen con «Azul confianza», donde el rojo
+  significa «no pasa».
+*/
+.tema-titular {
+  --color-paper: #f8f2fb;
+  --color-tint: #efe6f6;
+  --color-line: #e4dcec;
+  --color-line-soft: #eee8f3;
+  --color-brand: #4466d6;
+  --color-brand-strong: #3b5bcc;
+  --shadow-cta: 0 8px 18px rgba(68, 102, 214, .26);
 }
 
 html,

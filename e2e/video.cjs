@@ -256,10 +256,10 @@ async function teclearPin(page) {
 /** Cerrar y volver a abrir el QR genera uno nuevo; la app pide el PIN antes de cada uno. */
 let n = 0;
 async function nuevoQr(phone, etiqueta) {
-  await phone.getByRole("button", { name: /Mostrar mi QR/ }).click();
+  await phone.getByRole("button", { name: /Compartir identidad/ }).click();
   await phone.getByRole("dialog", { name: "Confirma tu PIN" }).waitFor();
   await teclearPin(phone);
-  await phone.getByRole("dialog", { name: "Tu código QR" }).waitFor();
+  await phone.getByRole("dialog", { name: "Compartir identidad" }).waitFor();
   await c.sleep(400);
   const archivo = path.join(OUTV, `qr-${etiqueta}-${++n}.png`);
   await phone.screenshot({ path: archivo, scale: "device" }); // la pantalla entera, como la ve una cámara
@@ -447,7 +447,7 @@ async function abrirCedula(page, pausa = 0) {
   await page.getByText("Ingresa tu PIN").waitFor();
   if (pausa) await c.sleep(pausa);
   await teclearPin(page);
-  await page.getByRole("button", { name: /Mostrar mi QR/ }).waitFor({ timeout: 30000 });
+  await page.getByRole("button", { name: /Compartir identidad/ }).waitFor({ timeout: 30000 });
 }
 
 /**
@@ -512,7 +512,7 @@ async function grabar() {
   await tel.getByText("Repite tu PIN").waitFor();
   await c.sleep(900);
   await teclearPin(tel);
-  await tel.getByRole("button", { name: /Mostrar mi QR/ }).waitFor({ timeout: 30000 });
+  await tel.getByRole("button", { name: /Compartir identidad/ }).waitFor({ timeout: 30000 });
   await esperaVoz(t1, "clip-cedula");
   const cedula = await ctx1.storageState(); // la cédula activada, para los contextos siguientes
   await ctx1.close();

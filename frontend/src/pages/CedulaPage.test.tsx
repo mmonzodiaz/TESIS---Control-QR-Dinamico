@@ -85,11 +85,11 @@ describe("app de la cedula digital", () => {
     expect(await screen.findByText("Repite tu PIN")).toBeTruthy();
     pressPin("482913");
 
-    fireEvent.click(await screen.findByRole("button", { name: /Mostrar mi QR/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Compartir identidad/ }));
     // Antes de cada QR se vuelve a pedir el PIN.
     await screen.findByRole("dialog", { name: "Confirma tu PIN" });
     pressPin("482913");
-    const dialog = await screen.findByRole("dialog", { name: "Tu código QR" });
+    const dialog = await screen.findByRole("dialog", { name: "Compartir identidad" });
     expect(dialog.querySelector("svg")).toBeTruthy();
 
     // Lo que muestra la pantalla es un QR que el lector autorizado descifra y verifica.
@@ -118,17 +118,17 @@ describe("app de la cedula digital", () => {
     await screen.findByText("Repite tu PIN");
     pressPin("482913");
 
-    fireEvent.click(await screen.findByRole("button", { name: /Mostrar mi QR/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Compartir identidad/ }));
     await screen.findByRole("dialog", { name: "Confirma tu PIN" });
     pressPin("000000");
     expect(await screen.findByText("PIN incorrecto. Inténtalo de nuevo.")).toBeTruthy();
-    expect(screen.queryByRole("dialog", { name: "Tu código QR" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Compartir identidad" })).toBeNull();
     expect(mocks.shownQrs.length).toBe(0);
 
     // Cancelar vuelve a la cédula sin mostrar el código.
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByRole("dialog", { name: "Confirma tu PIN" })).toBeNull();
-    expect(screen.getByRole("button", { name: /Mostrar mi QR/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Compartir identidad/ })).toBeTruthy();
   });
 
   it("PIN repetido distinto: vuelve a pedir crearlo", async () => {

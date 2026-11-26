@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { ApiError } from "../api";
+import { AvisoNoOficial } from "../components/AvisoNoOficial";
 import { BrandMark } from "../components/BrandMark";
 import { useDocumentTitle } from "../useDocumentTitle";
 
@@ -83,6 +84,7 @@ export function LoginPage() {
             Ábrela aquí
           </Link>
         </p>
+        <AvisoNoOficial className="mt-6" />
       </div>
     </main>
   );

@@ -91,7 +91,7 @@ async function login(browser, email, password, opts) {
   await p.getByRole("button", { name: "Dónde puedes usarla" }).click();
   await p.getByText("Concierto Demo - Estadio").waitFor();
   await audit(p, "cédula: vista");
-  await p.getByRole("button", { name: /Mostrar mi QR/ }).click();
+  await p.getByRole("button", { name: /Compartir identidad/ }).click();
   await p.getByRole("dialog", { name: "Confirma tu PIN" }).waitFor();
   await audit(p, "cédula: confirmar PIN");
   await typePin(p, "000000");
@@ -99,7 +99,7 @@ async function login(browser, email, password, opts) {
   await c.sleep(500);
   await audit(p, "cédula: confirmar PIN (error)");
   await typePin(p);
-  await p.getByRole("dialog", { name: "Tu código QR" }).waitFor();
+  await p.getByRole("dialog", { name: "Compartir identidad" }).waitFor();
   await audit(p, "cédula: QR");
   await c.sleep(400);
   const qr = path.join(c.OUT, "qr-auditoria.png");

@@ -79,7 +79,7 @@ Con la persona demo «Asistente Uno» en un teléfono y otro teléfono o PC como
    foto firmada, y el guardia toca «Dejar pasar». El intento anterior no le quitó la entrada al titular.
 6. **Límites.** «Requiere teléfono con batería. Quien no quiera usarla entra por la fila normal.»
 
-**El PIN antes de cada QR:** al tocar «Mostrar mi QR», la app vuelve a pedir el PIN. Ingrésalo a la vista: es
+**El PIN antes de cada QR:** al tocar «Compartir identidad», la app vuelve a pedir el PIN. Ingrésalo a la vista: es
 parte de lo que se muestra, porque quien tome el teléfono con la cédula abierta no puede mostrar un QR sin
 saberlo. Cuenta unos segundos más por QR al medir el tiempo por persona.
 

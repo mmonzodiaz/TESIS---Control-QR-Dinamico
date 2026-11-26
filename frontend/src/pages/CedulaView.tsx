@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { ChevronDown, HelpCircle, Info, Loader2, MapPin, QrCode, Sun, X } from "lucide-react";
+import { ChevronDown, HelpCircle, Info, Loader2, MapPin, Nfc, QrCode, Sun, X } from "lucide-react";
 import { api, type PublicEvent } from "../api";
-import { CedulaCard } from "../components/CedulaCard";
+import { AiPhotoBadge, CedulaCard } from "../components/CedulaCard";
+import { documentDate } from "../documentDate";
 import { PinPad } from "../components/PinPad";
 import { buildQr, photoDataUrl } from "../credential";
 import { formatRut } from "../rut";
@@ -323,24 +324,34 @@ function QrScreen({ wallet, onClose }: { wallet: UnlockedWallet; onClose: () => 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Misma disposición que «Compartir identidad» en la app oficial: la foto arriba, una indicación y el QR
+  // abajo. El QR del prototipo es denso (≈1750 caracteres), así que conserva casi todo el alto disponible.
   return (
-    <div role="dialog" aria-modal="true" aria-label="Tu código QR" className="fixed inset-0 z-50 flex flex-col bg-paper">
-      <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-[max(16px,env(safe-area-inset-top))]">
-        <div className="flex min-w-0 items-center gap-3">
-          <img src={photo} alt="" className="size-11 shrink-0 rounded-full object-cover ring-2 ring-surface" />
-          <div className="min-w-0">
-            <p className="truncate text-[16px] font-extrabold text-ink">{wallet.identity.name}</p>
-            <p className="tnum text-[14px] font-medium text-ink-2">RUN {formatRut(wallet.identity.rut)}</p>
-          </div>
+    <div role="dialog" aria-modal="true" aria-label="Compartir identidad" className="fixed inset-0 z-50 flex flex-col bg-paper">
+      <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-[max(16px,env(safe-area-inset-top))]">
+        <div className="leading-tight">
+          <p className="text-[18px] font-extrabold text-ink">Compartir identidad</p>
+          <p className="text-[12px] font-medium text-ink-2">Sistema no oficial · prototipo de tesis (investigación)</p>
         </div>
         <button onClick={onClose} aria-label="Cerrar QR" className="btn btn-secondary size-11 shrink-0 rounded-full p-0">
           <X className="size-5" />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 px-4">
-        <p className="text-[18px] font-extrabold text-ink">Muéstralo en la entrada</p>
-        <div className="aspect-square w-full max-w-[min(90vw,58vh)] rounded-[22px] bg-white p-4 shadow-soft">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-4">
+        {/* Foto grande con una franja oscura abajo, como en la app oficial; aquí la franja lleva el nombre y el RUN. */}
+        <figure className="relative h-[min(33vh,320px)] aspect-[3/4] shrink-0 overflow-hidden rounded-[14px] border border-line bg-white shadow-soft">
+          <img src={photo} alt={`Foto de ${wallet.identity.name}, generada por IA`} className="size-full object-cover" />
+          <AiPhotoBadge large />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-ink/85 px-2 py-1.5 text-center leading-tight text-white">
+            <span className="block truncate text-[13px] font-extrabold">{wallet.identity.name}</span>
+            <span className="tnum block text-[12px] font-medium text-white/85">RUN {formatRut(wallet.identity.rut)}</span>
+          </figcaption>
+        </figure>
+        <p className="max-w-[320px] text-center text-[16px] font-medium leading-snug text-ink">
+          Ubica este código frente al lector del guardia para entrar.
+        </p>
+        <div className="aspect-square w-full max-w-[min(90vw,37vh)] rounded-[22px] bg-white p-3 shadow-soft">
           {qrValue && <QRCodeSVG value={qrValue} size={600} level="L" title="Código QR de tu cédula" className="h-auto w-full" />}
         </div>
         <div className="flex items-center gap-3">
@@ -362,20 +373,39 @@ function QrScreen({ wallet, onClose }: { wallet: UnlockedWallet; onClose: () => 
 export function CedulaView({ wallet, sealed }: { wallet: UnlockedWallet; sealed: SealedWallet }) {
   const [stage, setStage] = useState<"home" | "pin" | "qr">("home");
 
+  // Disposición de la app oficial: el carnet, sus datos en filas y «Compartir identidad» abajo. Solo se
+  // muestran datos que trae la cédula del prototipo (no tiene vencimiento ni número de documento).
   return (
     <div className="mx-auto flex w-full max-w-[420px] flex-col gap-4">
-      <h1 className="sr-only">Tu cédula digital</h1>
-      <span className="inline-flex items-center gap-2 self-start rounded-full bg-ok-soft px-3 py-1.5 text-[13px] font-bold text-ok">
-        <span className="size-2 rounded-full bg-ok" aria-hidden /> Tu cédula está activa
-      </span>
       <CedulaCard identity={wallet.identity} photo={wallet.credential.photo} />
 
-      <button onClick={() => setStage("pin")} className="btn btn-primary btn-lg mt-1">
-        <QrCode className="size-5" /> Mostrar mi QR
-      </button>
-      <p className="text-center text-[14px] leading-5 text-ink-2">
-        Te pediremos tu PIN. El código funciona sin conexión y solo este teléfono puede generarlo.
+      <dl className="divide-y divide-line text-[15px]">
+        <div className="flex items-center justify-between gap-3 py-3">
+          <dt className="text-ink-2">Fecha de emisión</dt>
+          <dd className="tnum font-extrabold text-ink">{documentDate(wallet.identity.issuedAt)}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-3 py-3">
+          <dt className="text-ink-2">RUN</dt>
+          <dd className="tnum font-extrabold text-ink">{formatRut(wallet.identity.rut)}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-3 py-3">
+          <dt className="text-ink-2">Estado</dt>
+          <dd className="inline-flex items-center gap-2 font-extrabold text-ok">
+            <span className="size-2 rounded-full bg-ok" aria-hidden /> Activa
+          </dd>
+        </div>
+      </dl>
+      <p className="text-[14px] leading-5 text-ink-2">
+        Al compartir te pediremos tu PIN. El código funciona sin conexión y solo este teléfono puede generarlo.
       </p>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-paper/95 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <button onClick={() => setStage("pin")} className="btn btn-primary btn-lg mx-auto flex w-full max-w-[420px] rounded-full">
+          <QrCode className="size-5" />
+          <Nfc className="size-5 -ml-1" aria-hidden />
+          Compartir identidad
+        </button>
+      </div>
 
       <div className="mt-2 flex flex-col gap-3">
         <QueEsEstoPanel />
