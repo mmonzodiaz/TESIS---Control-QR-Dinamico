@@ -189,8 +189,9 @@ subsección corta y muy defendible ante el jurado.
 ## 6. Costo en la fila (Resultados, breve)
 
 **Fuente:** `queue-model.md`. Solo lo necesario para sostener la hipótesis; no es el foco.
-- La validación en línea suma ~24 ms por persona y +3 % de espera en la punta; el servidor opera al
-  17 % de su capacidad; 0 dobles concesiones bajo carga.
+- La validación en línea suma ~27 ms por persona y +3,5 % de espera en la punta; el servidor opera al
+  21 % de su capacidad; 0 dobles concesiones bajo carga (regenerado el 2026-11-26, con revocación y
+  límite de intentos; antes ~24 ms, +3 % y 17 %).
 - La fila de cédula digital es más corta por ser **preferente** para una minoría (incentivo a la
   adopción), no por un trámite más rápido.
 - Declarar que el tiempo humano de servicio (8 s) y la tasa de llegadas son supuestos.
