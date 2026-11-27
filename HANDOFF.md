@@ -9,11 +9,21 @@ Civil: sus claves de verificación no son públicas.
 
 Pega este documento como primer mensaje de un chat nuevo si vas a seguir trabajando este
 repositorio. No hace falta que subas nada más: el código y los `docs/` ya están en
-`C:\Users\mmonz\Develop\Tesis\control-acceso-simple`.
+`C:\Users\mmonz\Develop\Tesis\Miguel\Entregables\control-acceso-simple` (en otro PC, donde se clone).
 
 - **Remoto:** https://github.com/mmonzodiaz/TESIS---Control-QR-Dinamico. Desde el 2026-11-20 lo último está
   en `main` (se unió `video-demo-2026-11-19`). Donde §0 diga «sin unir a `main`», ya no aplica.
-- **Última actualización de este handoff:** 2026-11-20 (ver el inicio de §0).
+- **Última actualización de este handoff:** 2026-11-27.
+  - **Estado:** `main` está en GitHub hasta `b63beb9`, el borrado de los datos de las personas asistentes a las
+    24 h (ADR-19). Hay 164 pruebas del backend y 110 del frontend, y todas pasan.
+  - **Commits que cita la tesis:** `77c29fa`, `eeb32ca`, `68ec847` y `b63beb9`. Todos están en GitHub.
+  - **Ramas:** `video-demo-2026-11-19` y `alinea-prototipo-informe` ya están unidas a `main`.
+  - **Lo que no viene con el clon:**
+    - `backend/.env`;
+    - la base y el emisor simulado, que se crean nuevos;
+    - el modelo biométrico (`frontend/public/models/`) y LFW (`backend/biometric-data/`), que solo se usan en
+      los experimentos de ADR-16;
+    - las grabaciones del video (`e2e/voz-propia/`).
 - **Para retomar (en este PC o en otro):** `git switch main` y `git pull`, aquí y en `../informe`. Para rehacer el video hacen falta las
   grabaciones, que no están en git: copiarlas desde `voz-propia-video-2026-11-20/` del Escritorio (OneDrive) a
   `e2e/voz-propia/`, y luego `cd e2e && npm run video -- --montar` (si no hay metraje grabado en ese PC,
