@@ -729,6 +729,24 @@ ese documento. **Matiz:** lo publicado no basta, porque el QR va cifrado para le
 el emisor tiene que entregarle al tercero esa clave. No cambia el formato del QR ni el flujo de la
 puerta.
 
+**ADR-19 (2026-11-26) — Plazo de conservación: 24 horas como máximo.** Los datos de los asistentes solo
+sirven para controlar el ingreso, así que el recinto los borra al día siguiente (principio de
+proporcionalidad, art. 3 c; `docs/ley-21719.md` §6). `backend/app/retention.py` barre al arrancar y
+cada 10 minutos (`RETENTION_SWEEP_SECONDS`):
+- historial de accesos, nonces usados y verificados, sincronizaciones sin conexión y evidencia de
+  consentimiento biométrico: a las 24 h de creados;
+- entradas nominativas (nombre y RUT): a las 24 h del inicio de su evento, o de su creación si el evento
+  no tiene fecha. Antes la entrada hace falta para dejar entrar a la persona.
+
+No se borran las cuentas del personal, las prohibiciones de ingreso (su fin es durar entre eventos), los
+eventos y puertas (sin datos personales) ni el padrón del Registro Civil simulado, que es del emisor.
+`DATA_RETENTION_HOURS` admite como máximo 24 h y tiene que superar el sello de contingencia (12 h, ADR-15),
+así que en la práctica va de 13 a 24 h:
+si un nonce se borrara antes, una sincronización tardía podría registrar dos veces el mismo ingreso.
+**Costo:** la evidencia del consentimiento biométrico también dura 24 h, así que un reclamo posterior
+no se puede contestar con ella; y el CSV del piloto (`scripts/piloto.py exportar`) hay que sacarlo el
+mismo día. Ese CSV queda fuera de la base y no lo cubre este borrado.
+
 ## 6. Diseño de interfaz orientado a los arquetipos de usuario (Anexo A.2)
 
 Ver `README.md §Mapeo a la tesis` para la tabla completa de trazabilidad entre cada arquetipo, su

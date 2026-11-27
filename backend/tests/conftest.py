@@ -13,6 +13,7 @@ os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///
 os.environ["JWT_SECRET"] = secrets.token_urlsafe(48)
 os.environ["QR_TTL_SECONDS"] = "2"
 os.environ["ENABLE_STATIC_BASELINE"] = "1"  # para tests/test_attack_experiment.py
+os.environ["RETENTION_SWEEP_SECONDS"] = "0"  # tests/test_retention.py llama a purge_expired directamente
 os.environ["ISSUER_PUBLIC_KEY_FILE"] = str(TEST_ISSUER_DIR / "issuer_public.key")
 os.environ["VERIFIER_PRIVATE_KEY_FILE"] = str(TEST_ISSUER_DIR / "verifier_private.key")
 os.environ["REGISTRO_CIVIL_DIR"] = str(TEST_ISSUER_DIR)  # padron del servicio registro_civil/app.py

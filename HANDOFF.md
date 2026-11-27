@@ -128,7 +128,6 @@ repositorio. No hace falta que subas nada más: el código y los `docs/` ya est�
 >   resultado para la tesis.
 > - **Mejoras sin aplicar:**
 >   - filtros por evento y por alerta en el historial
->   - plazo de conservación de los datos
 >   - guardar en disco la última lista de revocadas
 >   - que el teléfono verifique la firma de esa lista
 >   - actualizar esa lista en segundo plano

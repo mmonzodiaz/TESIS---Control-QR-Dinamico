@@ -1,3 +1,6 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -7,14 +10,26 @@ from . import models
 from .config import settings
 from .database import Base, engine
 from .hardening import MaxBodySizeMiddleware, SecurityHeadersMiddleware
+from .retention import retention_loop
 from .routers import auth, bans, events, logs, metrics, qr, static_baseline, tickets, users
 
 Base.metadata.create_all(bind=engine)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Borrado por plazo de conservacion (ADR-19): al arrancar y luego cada pocos minutos.
+    task = asyncio.create_task(retention_loop()) if settings.retention_sweep_seconds > 0 else None
+    yield
+    if task is not None:
+        task.cancel()
+
 
 docs = settings.enable_api_docs
 app = FastAPI(
     title="Control de Acceso Simple",
     version="0.2.0",
+    lifespan=lifespan,
     docs_url="/docs" if docs else None,
     redoc_url="/redoc" if docs else None,
     openapi_url="/openapi.json" if docs else None,

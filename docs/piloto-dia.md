@@ -100,7 +100,8 @@ cd backend
 uv run python scripts/piloto.py exportar --evento 1
 ```
 
-Deja en `backend/piloto-datos/` un CSV sin RUT ni nombres: copiarlo a un pendrive o al correo. Detener la
+Deja en `backend/piloto-datos/` un CSV sin RUT ni nombres: copiarlo a un pendrive o al correo. Hay que
+exportarlo el mismo día: el sistema borra los registros de acceso a las 24 h (ADR-19). Detener la
 demo (Ctrl+C), con lo que se cierra el túnel. Descargar las respuestas del formulario (Respuestas → tres
 puntos → Descargar respuestas (.csv)). El análisis se corre en el repositorio del informe con
 `analisis/piloto.py`.

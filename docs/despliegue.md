@@ -96,7 +96,8 @@ capítulo de desarrollo de la tesis:
 - **Límites de intentos compartidos.** Viven en la memoria de cada proceso, por eso el backend corre con uno
   solo. Con varios, cada proceso contaría por su cuenta.
 - **Almacén seguro para las claves** del emisor (hoy, archivos en un volumen).
-- **Registro de seguridad centralizado** y plazo de conservación de los datos personales del historial.
+- **Registro de seguridad centralizado.** El plazo de conservación ya está: los datos de los asistentes se
+  borran a las 24 h (ADR-19).
 - **Segundo factor** para el personal.
 - **Un emisor real** en vez del simulado, que depende de que el Registro Civil publique su interfaz.
 - **Respaldos de la base.** Railway permite programarlos; no están configurados.

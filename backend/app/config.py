@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Secretos que aparecieron alguna vez en ejemplos del repositorio: son publicos, no sirven.
@@ -77,6 +77,13 @@ class Settings(BaseSettings):
     # evalua a la hora de sincronizar (un QR viejo queda vencido y alerta).
     contingency_seal_max_age_seconds: int = 12 * 3600
 
+    # Plazo de conservacion de los datos de los asistentes (ADR-19, app/retention.py): 24 h como
+    # maximo. Tiene que superar la antiguedad maxima de un sello de contingencia: si se borrara antes el
+    # nonce de un QR, una sincronizacion tardia podria volver a registrar ese ingreso.
+    data_retention_hours: int = 24
+    # Cada cuanto se barre (0 = no barrer; lo usan los tests, que llaman a purge_expired directamente).
+    retention_sweep_seconds: int = 600
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @field_validator("jwt_secret")
@@ -88,6 +95,17 @@ class Settings(BaseSettings):
                 'Genera uno con: python -c "import secrets; print(secrets.token_urlsafe(48))"'
             )
         return value
+
+    @model_validator(mode="after")
+    def _retention_after_contingency(self) -> "Settings":
+        if not 0 < self.data_retention_hours <= 24:
+            raise ValueError("DATA_RETENTION_HOURS debe estar entre 1 y 24 (ADR-19).")
+        if self.data_retention_hours * 3600 <= self.contingency_seal_max_age_seconds + self.qr_ttl_seconds:
+            raise ValueError(
+                "DATA_RETENTION_HOURS debe superar CONTINGENCY_SEAL_MAX_AGE_SECONDS: si no, una "
+                "sincronizacion sin conexion tardia podria registrar dos veces el mismo ingreso."
+            )
+        return self
 
 
 settings = Settings()
