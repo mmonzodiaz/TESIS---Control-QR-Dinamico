@@ -218,7 +218,7 @@ repositorio. No hace falta que subas nada más: el código y los `docs/` ya est�
 - **Encuadre acordado con el autor:** el aporte es de **seguridad**. Hoy los eventos leen el QR
   *estático* del carnet físico + verificación visual; un QR dinámico no es reutilizable a partir
   de una copia. La velocidad **no** es el argumento; `docs/queue-model.md` demuestra que la
-  validación en línea no alarga las filas (+3 % de espera con latencia realista). La comparación
+  validación en línea no alarga las filas (+3,5 % de espera con latencia realista). La comparación
   ataque por ataque está en `docs/threat-model.md §6`.
 - **Fila de cédula digital como incentivo a la adopción** (`docs/queue-model.md §2.5`): es más
   corta porque hoy pocos tienen la cédula digital y se les da una fila preferente, **no** porque
@@ -342,8 +342,7 @@ cf64894 Adapta el prototipo a eventos masivos con QR por RUT + codigo de entrada
   sirve el consentimiento expreso, y el art. 12 inc. 6° **obliga** a mantener una vía de ingreso no
   biométrica. La ley entra en vigencia el 1 de diciembre de 2026 (proyecto de prórroga a 2027 en
   trámite), así que al cerrar la tesis hay que reverificar los pendientes de su §10.
-- `docs/queue-model.md` — prueba de carga (`scripts/load_test.py`: 0 dobles concesiones, ~29
-  ingresos/s como mínimo) + modelo M/G/1 y ley de Little validado por simulación
+- `docs/queue-model.md` — prueba de carga (`scripts/load_test.py`: 0 dobles concesiones) + modelo M/G/1 y ley de Little validado por simulación
   (`scripts/queue_model.py`).
 - `docs/attack-experiment.md` — experimento ejecutable de ataques (`scripts/attack_experiment.py`).
 - `docs/results/` — salidas generadas (JSON + Markdown) de los tres scripts. Se regeneran corriendo
