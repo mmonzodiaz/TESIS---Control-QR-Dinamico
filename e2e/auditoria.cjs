@@ -88,9 +88,12 @@ async function login(browser, email, password, opts) {
   await typePin(p);
   await p.getByText("Repite tu PIN").waitFor();
   await typePin(p);
+  await audit(p, "cédula: vista");
+  await p.getByRole("button", { name: "Información" }).click();
   await p.getByRole("button", { name: "Dónde puedes usarla" }).click();
   await p.getByText("Concierto Demo - Estadio").waitFor();
-  await audit(p, "cédula: vista");
+  await audit(p, "cédula: información");
+  await p.getByRole("button", { name: "Mi cédula" }).click();
   await p.getByRole("button", { name: /Compartir identidad/ }).click();
   await p.getByRole("dialog", { name: "Confirma tu PIN" }).waitFor();
   await audit(p, "cédula: confirmar PIN");

@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Loader2, Lock, ShieldX } from "lucide-react";
+import { Check, Loader2, ShieldX } from "lucide-react";
 import { api, ApiError } from "../api";
 import { AvisoNoOficial } from "../components/AvisoNoOficial";
-import { CedulaBrand, CedulaCard } from "../components/CedulaCard";
-import { documentDate } from "../documentDate";
-import { PinPad } from "../components/PinPad";
+import { RoundIcon } from "../components/RoundIcon";
+import { PIN_PAD_SPACE, PinPad } from "../components/PinPad";
 import { b64encode, credentialId, devicePublicKey, newSecretKey } from "../credential";
 import { formatRut, isValidRut } from "../rut";
 import {
@@ -37,9 +36,15 @@ const AUTO_LOCK_MS = 60_000;
 const input = "field mt-1.5 py-3";
 const codeInput = `${input} tracking-[.08em]`;
 const primaryButton = "btn btn-primary btn-lg mt-6";
-const title = "text-balance text-[26px] font-extrabold leading-tight text-ink";
+// Mismo título que «Cédula de Identidad» en la vista principal.
+const title = "text-balance text-[28px] font-extrabold leading-tight tracking-[-.01em] text-ink";
 const lead = "mt-2 text-[16px] leading-6 text-ink-2";
 const quietButton = "mt-4 w-full py-2 text-[16px] font-medium text-ink-2 hover:text-ink";
+// Pantallas de PIN como «Confirmar PIN» en la app oficial: título en negrita a la izquierda y una indicación breve.
+const pinTitle = "text-balance text-[23px] font-bold leading-[1.25] text-ink";
+const pinHint = "mt-1.5 text-[14px] leading-5 text-ink-2";
+// Pantallas de estado (cédula desactivada o revocada): centradas, con el ícono arriba, como «¡Felicitaciones!».
+const statusScreen = "flex flex-col items-center pt-8 text-center";
 
 function ErrorText({ error }: { error: string | null }) {
   return error ? (
@@ -213,9 +218,11 @@ function ReportLossScreen({ onBack }: { onBack: () => void }) {
 
   if (done) {
     return (
-      <div>
-        <CheckCircle2 className="size-8 text-ok" strokeWidth={1.75} />
-        <h1 className={`${title} mt-3`}>Cédula desactivada</h1>
+      <div className={statusScreen}>
+        <RoundIcon tone="ok">
+          <Check className="size-9" strokeWidth={3} />
+        </RoundIcon>
+        <h1 className={`${title} mt-5`}>Cédula desactivada</h1>
         <p className={lead}>
           Los QR del teléfono perdido serán rechazados por los lectores en alrededor de un minuto, aunque alguien conozca tu PIN.
           Puedes activar tu cédula en este teléfono cuando quieras.
@@ -289,9 +296,11 @@ function ReportLossScreen({ onBack }: { onBack: () => void }) {
 /** La cédula de este teléfono fue revocada: se activó en otro teléfono o se reportó la pérdida. */
 function RevokedScreen({ onReset }: { onReset: () => void }) {
   return (
-    <div>
-      <ShieldX className="size-8 text-bad" strokeWidth={1.75} />
-      <h1 className={`${title} mt-3`}>Tu cédula ya no es válida en este teléfono</h1>
+    <div className={statusScreen}>
+      <RoundIcon tone="bad">
+        <ShieldX className="size-8" strokeWidth={2.25} />
+      </RoundIcon>
+      <h1 className={`${title} mt-5`}>Tu cédula ya no es válida en este teléfono</h1>
       <p className={lead}>
         Se activó en otro teléfono o se reportó la pérdida de este. Los lectores rechazarán sus QR. Si fuiste tú, puedes
         activarla de nuevo aquí.
@@ -330,14 +339,25 @@ function CreatePinScreen({ wallet, onDone, onCancel }: { wallet: UnlockedWallet;
   return (
     <div>
       <Steps current={2} />
-      <CedulaCard identity={wallet.identity} photo={wallet.credential.photo} />
-      <h1 className="mt-7 text-center text-[26px] font-extrabold text-ink">
-        {first === null ? "Crea tu PIN de 6 dígitos" : "Repite tu PIN"}
-      </h1>
-      <p className="mx-auto mt-1.5 max-w-[320px] text-center text-[16px] leading-6 text-ink-2">
-        Lo pediremos cada vez que abras tu cédula. Tu cédula queda cifrada con él.
+      {/* Confirmación breve de la cédula obtenida: el carnet completo se ve al terminar, y así el teclado cabe
+          en la pantalla sin desplazarse. */}
+      <div className="flex items-center gap-3 rounded-[12px] border border-line p-3">
+        <RoundIcon tone="ok" size="sm">
+          <Check className="size-6" strokeWidth={3} />
+        </RoundIcon>
+        <div className="min-w-0 leading-snug">
+          <p className="text-[15px] font-bold text-ink">Cédula obtenida</p>
+          <p className="truncate text-[14px] text-ink-2">
+            {wallet.identity.name} · <span className="tnum">RUN {formatRut(wallet.identity.rut)}</span>
+          </p>
+        </div>
+      </div>
+      <h1 className={`${pinTitle} mt-6`}>{first === null ? "Crea tu PIN de 6 dígitos" : "Repite tu PIN"}</h1>
+      <p className={pinHint}>
+        Lo pediremos cada vez que abras tu cédula, que queda cifrada con él. No uses combinaciones fáciles como 111111 o
+        123456.
       </p>
-      <div className="mt-6">
+      <div className="mt-4">
         {saving ? (
           <p className="flex items-center justify-center gap-2 py-16 text-[16px] text-ink-2">
             <Loader2 className="size-5 animate-spin" /> Protegiendo tu cédula…
@@ -390,10 +410,10 @@ function UnlockScreen({ sealed, onUnlocked, onForgot }: { sealed: SealedWallet; 
   }
 
   return (
-    <div className="flex flex-col items-center">
-      <h1 className="mt-4 text-[26px] font-extrabold text-ink">Ingresa tu PIN</h1>
-      <p className="mt-1 text-[16px] text-ink-2">Para abrir tu cédula digital.</p>
-      <div className="mt-7 w-full">
+    <div>
+      <h1 className={pinTitle}>Ingresa tu PIN de 6 dígitos para abrir tu cédula digital.</h1>
+      <p className={pinHint}>Es el que creaste al activar tu cédula en este teléfono.</p>
+      <div className="mt-4">
         {lockedFor > 0 ? (
           <p role="status" className="notice notice-warn py-4 text-center text-[16px] font-bold">
             Bloqueado por seguridad. Intenta de nuevo en {lockedFor} s.
@@ -407,12 +427,10 @@ function UnlockScreen({ sealed, onUnlocked, onForgot }: { sealed: SealedWallet; 
           <Loader2 className="size-4 animate-spin" /> Verificando…
         </p>
       )}
-      <div className="w-full">
-        <ErrorText error={error} />
-      </div>
+      <ErrorText error={error} />
 
       {confirmForgot ? (
-        <div className="notice notice-warn mt-6 w-full p-4 text-[16px]">
+        <div className="notice notice-warn mt-5 p-4 text-[16px]">
           <p>Se borrará tu cédula de este teléfono y tendrás que activarla de nuevo con el Registro Civil.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={onForgot} className="btn btn-danger">
@@ -424,7 +442,7 @@ function UnlockScreen({ sealed, onUnlocked, onForgot }: { sealed: SealedWallet; 
           </div>
         </div>
       ) : (
-        <button onClick={() => setConfirmForgot(true)} className="mt-6 py-2 text-[16px] font-medium text-ink-2 hover:text-ink">
+        <button onClick={() => setConfirmForgot(true)} className="btn-link mt-4 py-1 text-[15px]">
           ¿Olvidaste tu PIN?
         </button>
       )}
@@ -483,11 +501,14 @@ export function CedulaPage() {
   }
 
   let content;
+  // Como en la app oficial, la barra azul nombra la pantalla: la app en el uso diario y el paso en la activación.
+  let screenName = "Mi cédula";
   if (wallet && revoked) {
     content = <RevokedScreen onReset={resetRevoked} />;
   } else if (wallet) {
-    content = sealed ? <CedulaView wallet={wallet} sealed={sealed} /> : null;
+    content = sealed ? <CedulaView wallet={wallet} sealed={sealed} onLock={() => setWallet(null)} /> : null;
   } else if (enrolled) {
+    screenName = "Crear PIN";
     content = (
       <CreatePinScreen
         wallet={enrolled}
@@ -500,6 +521,7 @@ export function CedulaPage() {
       />
     );
   } else {
+    screenName = sealed ? "Ingresar PIN" : reportingLoss ? "Cédula perdida" : "Activación";
     content = (
       <>
         {sealed ? (
@@ -517,38 +539,30 @@ export function CedulaPage() {
             </div>
           </>
         )}
-        <p className="mt-8 text-[15px] text-ink-2">
-          ¿Verificas identidades en un recinto?{" "}
-          <Link to="/login" className="btn-link">
-            Ingresa como personal
-          </Link>
-        </p>
+        {!sealed && (
+          <p className="mt-8 text-[15px] text-ink-2">
+            ¿Verificas identidades en un recinto?{" "}
+            <Link to="/login" className="btn-link">
+              Ingresa como personal
+            </Link>
+          </p>
+        )}
       </>
     );
   }
 
+  // Con el teclado del PIN fijo abajo, la página deja espacio para que no tape el contenido.
+  const pinScreen = !wallet && (enrolled !== null || sealed !== null);
+
   return (
-    <div className={`tema-titular min-h-screen bg-paper px-4 pt-[max(20px,env(safe-area-inset-top))] ${wallet ? "pb-32" : "pb-10"}`}>
-      <div className="mx-auto w-full max-w-[420px]">
-        <header className="mb-6 flex items-center justify-between gap-3">
-          {wallet ? (
-            // Como la app oficial: el título del documento y la fecha de su última actualización.
-            <div className="min-w-0 leading-tight">
-              <h1 className="truncate text-[22px] font-extrabold text-ink">Cédula de Identidad</h1>
-              <p className="tnum text-[14px] font-medium text-ink-2">Última actualización el {documentDate(wallet.identity.issuedAt)}</p>
-            </div>
-          ) : (
-            <CedulaBrand />
-          )}
-          {wallet && (
-            <button
-              onClick={() => setWallet(null)}
-              className="btn btn-secondary shrink-0 rounded-full px-3.5 py-2 text-[14px]"
-            >
-              <Lock className="size-4" /> Bloquear
-            </button>
-          )}
-        </header>
+    // La cédula abierta va sobre el fondo lavanda; la activación y el PIN, sobre blanco, como en la app oficial.
+    <div className={`tema-titular min-h-screen ${wallet && !revoked ? "bg-paper" : "bg-surface"}`}>
+      {/* Barra azul con el nombre de la pantalla, como en la app oficial; aquí dice además que es un prototipo. */}
+      <header className="bg-bar px-4 pb-3 pt-[max(14px,env(safe-area-inset-top))] text-center leading-tight text-white">
+        <p className="text-[17px] font-semibold">{screenName}</p>
+        <p className="text-[12px] font-medium">Sistema no oficial · prototipo de tesis</p>
+      </header>
+      <div className={`mx-auto w-full max-w-[420px] px-5 pt-[22px] ${wallet && !revoked ? "pb-[calc(200px+env(safe-area-inset-bottom))]" : pinScreen ? PIN_PAD_SPACE : "pb-10"}`}>
         <main>
           {notice && !wallet && (
             <p role="status" className="notice notice-warn mb-5">
@@ -557,7 +571,9 @@ export function CedulaPage() {
           )}
           {content}
         </main>
-        <AvisoNoOficial className="mt-8" />
+        {/* Con la cédula abierta, el aviso completo va en la pestaña «Información» (abajo lo taparían los botones
+            fijos); la barra azul lo resume en todas las pantallas. */}
+        {!(wallet && !revoked) && <AvisoNoOficial className="mt-8" />}
       </div>
     </div>
   );

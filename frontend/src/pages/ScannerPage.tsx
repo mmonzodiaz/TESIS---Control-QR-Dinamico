@@ -627,24 +627,25 @@ export function ScannerPage() {
     (keysReady || eventId === null ? null : "Cargando claves del evento…");
 
   return (
-    <div className="on-dark fixed inset-0 z-[60] flex flex-col bg-black text-white">
-      {/* Barra superior: acciones arriba; evento y fila a lo ancho (en un celular no caben en una fila) */}
-      <div className="absolute inset-x-0 top-0 z-20 space-y-2 bg-gradient-to-b from-black/90 via-black/70 to-transparent px-3 pb-8 pt-[max(12px,env(safe-area-inset-top))]">
-        <div className="flex items-center gap-2">
+    <div className="on-dark fixed inset-0 z-[60] flex flex-col bg-[#1b1c1f] text-white">
+      {/* Arriba, la barra azul con las acciones, como «Escanear» en la app oficial; debajo, evento y fila a lo
+          ancho (en un celular no caben en una fila) */}
+      <div className="absolute inset-x-0 top-0 z-20 space-y-2 bg-gradient-to-b from-[#1b1c1f] via-[#1b1c1f]/80 to-transparent px-3 pb-8">
+        <div className="-mx-3 flex items-center gap-2 bg-bar px-3 pb-2.5 pt-[max(10px,env(safe-area-inset-top))]">
           <button
             onClick={() => navigate("/historial")}
             aria-label="Salir del escáner"
-            className="grid size-11 shrink-0 place-items-center rounded-md bg-white/12 hover:bg-white/20"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25"
           >
             <X className="size-5" />
           </button>
-          <p className="flex-1 text-[17px] font-semibold">Escanear cédula</p>
+          <p className="flex-1 text-center text-[17px] font-semibold">Escanear cédula</p>
           {isSerialSupported() && (
             <button
               onClick={() => void toggleSerial()}
               aria-label={serialDisconnect ? "Desconectar pistola lectora" : "Conectar pistola lectora por puerto serie"}
               title={serialDisconnect ? "Pistola conectada (tocar para desconectar)" : "Conectar pistola lectora (puerto serie)"}
-              className={`grid size-11 shrink-0 place-items-center rounded-md ${serialDisconnect ? "bg-ok" : "bg-white/12 hover:bg-white/20"}`}
+              className={`grid size-11 shrink-0 place-items-center rounded-full ${serialDisconnect ? "bg-ok" : "bg-white/15 hover:bg-white/25"}`}
             >
               <Usb className="size-5" />
             </button>
@@ -653,7 +654,7 @@ export function ScannerPage() {
             aria-label="Leer QR desde una imagen"
             title={decisionInProgress ? "Termina primero la decisión en curso" : "Leer QR desde una imagen"}
             aria-disabled={decisionInProgress}
-            className={`grid size-11 shrink-0 place-items-center rounded-md bg-white/12 ${decisionInProgress ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:bg-white/20"}`}
+            className={`grid size-11 shrink-0 place-items-center rounded-full bg-white/15 ${decisionInProgress ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:bg-white/25"}`}
           >
             <ImageUp className="size-5" />
             <input
@@ -758,17 +759,15 @@ export function ScannerPage() {
         <div id={SCANNER_ELEMENT_ID} className="absolute inset-0 [&_video]:!h-full [&_video]:!w-full [&_video]:!object-cover" />
         <div id={FILE_SCANNER_ELEMENT_ID} className="hidden" />
         {!outcome && (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center">
-            <div className="relative size-[min(72vw,340px)]">
-              {[
-                "left-0 top-0 border-l-[3px] border-t-[3px]",
-                "right-0 top-0 border-r-[3px] border-t-[3px]",
-                "bottom-0 left-0 border-b-[3px] border-l-[3px]",
-                "bottom-0 right-0 border-b-[3px] border-r-[3px]",
-              ].map((corner) => (
-                <span key={corner} className={`absolute size-10 border-white/85 ${corner}`} />
-              ))}
-            </div>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5 pt-24">
+            {/* Visor como el de la app oficial: un cuadrado redondeado con borde azul y, debajo, la indicación en un
+                globo azul que apunta al visor. Los errores van abajo, en rojo. */}
+            <div className="size-[min(72vw,296px)] rounded-[26px] border-[7px] border-[rgba(92,140,219,.85)]" />
+            {!status && (
+              <p className="relative w-[min(82vw,322px)] rounded-[6px] bg-[#2f66c2] px-4 py-3 text-[15.5px] font-semibold leading-snug before:absolute before:-top-2 before:left-1/2 before:-translate-x-1/2 before:border-x-[9px] before:border-b-[9px] before:border-x-transparent before:border-b-[#2f66c2] before:content-['']">
+                {serialDisconnect ? "Pistola conectada: dispara al QR de la persona" : "Apunta al QR o escanéalo con la pistola lectora"}
+              </p>
+            )}
           </div>
         )}
         {!outcome && (
@@ -784,11 +783,7 @@ export function ScannerPage() {
                   </button>
                 )}
               </p>
-            ) : (
-              <p className="rounded-md bg-black/60 px-4 py-2 text-[14px] font-medium">
-                {serialDisconnect ? "Pistola conectada: dispara al QR de la persona" : "Apunta al QR o escanéalo con la pistola lectora"}
-              </p>
-            )}
+            ) : null}
           </div>
         )}
       </div>

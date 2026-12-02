@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { ChevronDown, HelpCircle, Info, Loader2, MapPin, Nfc, QrCode, Sun, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ChevronDown, HelpCircle, IdCard, Info, Loader2, Lock, MapPin, Nfc, QrCode, ScanLine, Sun, X } from "lucide-react";
 import { api, type PublicEvent } from "../api";
+import { AvisoNoOficial } from "../components/AvisoNoOficial";
 import { AiPhotoBadge, CedulaCard } from "../components/CedulaCard";
 import { documentDate } from "../documentDate";
-import { PinPad } from "../components/PinPad";
+import { PIN_PAD_SPACE, PinPad } from "../components/PinPad";
 import { buildQr, photoDataUrl } from "../credential";
 import { formatRut } from "../rut";
 import {
@@ -216,43 +218,52 @@ function PinGate({ sealed, onConfirmed, onCancel }: { sealed: SealedWallet; onCo
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="pin-gate-title"
-      className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-paper px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-[max(28px,env(safe-area-inset-top))]"
-    >
-      <div className="flex w-full max-w-[420px] flex-col items-center">
-        <span className="grid size-14 place-items-center rounded-full bg-tint text-brand">
-          <QrCode className="size-7" />
-        </span>
-        <h2 id="pin-gate-title" className="mt-4 text-[22px] font-extrabold text-ink">
-          Confirma tu PIN
-        </h2>
-        <p className="mt-1 text-center text-[15px] text-ink-2">Para mostrar tu código QR.</p>
-        <div className="mt-7 w-full">
-          {lockedFor > 0 ? (
-            <p role="status" className="notice notice-warn py-4 text-center font-bold">
-              Bloqueado por seguridad. Intenta de nuevo en {lockedFor} s.
+    <div role="dialog" aria-modal="true" aria-labelledby="pin-gate-title" className="fixed inset-0 z-50 flex flex-col bg-bar">
+      <SheetHeader onClose={onCancel} closeLabel="Cancelar" />
+      <div className={`flex flex-1 flex-col items-center overflow-y-auto rounded-t-[22px] bg-white px-5 pt-6 ${PIN_PAD_SPACE}`}>
+        <div className="flex w-full max-w-[420px] flex-col items-center">
+          {/* Como «Confirmar PIN» en la app oficial: título a la izquierda, una indicación y el PIN. */}
+          <h2 id="pin-gate-title" className="w-full text-[23px] font-bold leading-[1.25] text-ink">
+            Confirma tu PIN
+          </h2>
+          <p className="mt-1.5 w-full text-[14px] leading-5 text-ink-2">Para mostrar tu código QR, que se renueva cada {QR_REFRESH_SECONDS} segundos.</p>
+          <div className="mt-4 w-full">
+            {lockedFor > 0 ? (
+              <p role="status" className="notice notice-warn py-4 text-center font-bold">
+                Bloqueado por seguridad. Intenta de nuevo en {lockedFor} s.
+              </p>
+            ) : (
+              <PinPad length={PIN_LENGTH} onComplete={check} disabled={busy} />
+            )}
+          </div>
+          {busy && (
+            <p className="mt-3 flex items-center gap-2 text-[14px] text-ink-2">
+              <Loader2 className="size-4 animate-spin" /> Verificando…
             </p>
-          ) : (
-            <PinPad length={PIN_LENGTH} onComplete={check} disabled={busy} />
+          )}
+          {error && (
+            <p role="alert" className="notice notice-error mt-4 w-full">
+              {error}
+            </p>
           )}
         </div>
-        {busy && (
-          <p className="mt-3 flex items-center gap-2 text-[14px] text-ink-2">
-            <Loader2 className="size-4 animate-spin" /> Verificando…
-          </p>
-        )}
-        {error && (
-          <p role="alert" className="notice notice-error mt-4 w-full">
-            {error}
-          </p>
-        )}
-        <button type="button" onClick={onCancel} className="mt-5 py-2 text-[15px] font-bold text-ink-2 hover:text-ink">
-          Cancelar
-        </button>
       </div>
+    </div>
+  );
+}
+
+/** Barra azul de «Compartir identidad» (confirmar el PIN y el QR): el título, el aviso y el botón para salir. */
+function SheetHeader({ onClose, closeLabel }: { onClose: () => void; closeLabel: string }) {
+  return (
+    <div className="flex items-center gap-3 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] text-white">
+      <span className="size-11 shrink-0" aria-hidden />
+      <div className="min-w-0 flex-1 text-center leading-tight">
+        <p className="text-[17px] font-semibold">Compartir identidad</p>
+        <p className="text-[12px] font-medium">Sistema no oficial · prototipo de tesis</p>
+      </div>
+      <button type="button" onClick={onClose} aria-label={closeLabel} className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25">
+        <X className="size-5" />
+      </button>
     </div>
   );
 }
@@ -324,34 +335,25 @@ function QrScreen({ wallet, onClose }: { wallet: UnlockedWallet; onClose: () => 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Misma disposición que «Compartir identidad» en la app oficial: la foto arriba, una indicación y el QR
-  // abajo. El QR del prototipo es denso (≈1750 caracteres), así que conserva casi todo el alto disponible.
+  // Misma disposición que «Compartir identidad» en la app oficial: fondo azul, una hoja blanca con la foto
+  // arriba, una indicación y el QR abajo. El QR del prototipo es denso (≈1750 caracteres), así que conserva
+  // casi todo el alto disponible.
   return (
-    <div role="dialog" aria-modal="true" aria-label="Compartir identidad" className="fixed inset-0 z-50 flex flex-col bg-paper">
-      <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-[max(16px,env(safe-area-inset-top))]">
-        <div className="leading-tight">
-          <p className="text-[18px] font-extrabold text-ink">Compartir identidad</p>
-          <p className="text-[12px] font-medium text-ink-2">Sistema no oficial · prototipo de tesis (investigación)</p>
-        </div>
-        <button onClick={onClose} aria-label="Cerrar QR" className="btn btn-secondary size-11 shrink-0 rounded-full p-0">
-          <X className="size-5" />
-        </button>
-      </div>
+    <div role="dialog" aria-modal="true" aria-label="Compartir identidad" className="fixed inset-0 z-50 flex flex-col bg-bar">
+      <SheetHeader onClose={onClose} closeLabel="Cerrar QR" />
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-4">
-        {/* Foto grande con una franja oscura abajo, como en la app oficial; aquí la franja lleva el nombre y el RUN. */}
-        <figure className="relative h-[min(33vh,320px)] aspect-[3/4] shrink-0 overflow-hidden rounded-[14px] border border-line bg-white shadow-soft">
-          <img src={photo} alt={`Foto de ${wallet.identity.name}, generada por IA`} className="size-full object-cover" />
+      <div className="flex flex-1 flex-col items-center gap-2.5 overflow-y-auto rounded-t-[22px] bg-white px-[18px] pb-[max(16px,env(safe-area-inset-bottom))] pt-[18px]">
+        {/* Foto grande, como en la app oficial, con una franja oscura abajo que lleva el nombre y el RUN. */}
+        <figure className="relative flex h-[min(22vh,260px)] w-full max-w-[400px] shrink-0 justify-center overflow-hidden rounded-[6px] border border-[#cfd7e2] bg-gradient-to-b from-[#e5eaf1] to-[#d3dbe6]">
+          <img src={photo} alt={`Foto de ${wallet.identity.name}, generada por IA`} className="aspect-square h-full object-cover" />
           <AiPhotoBadge large />
           <figcaption className="absolute inset-x-0 bottom-0 bg-ink/85 px-2 py-1.5 text-center leading-tight text-white">
             <span className="block truncate text-[13px] font-extrabold">{wallet.identity.name}</span>
             <span className="tnum block text-[12px] font-medium text-white/85">RUN {formatRut(wallet.identity.rut)}</span>
           </figcaption>
         </figure>
-        <p className="max-w-[320px] text-center text-[16px] font-medium leading-snug text-ink">
-          Ubica este código frente al lector del guardia para entrar.
-        </p>
-        <div className="aspect-square w-full max-w-[min(90vw,37vh)] rounded-[22px] bg-white p-3 shadow-soft">
+        <p className="max-w-[320px] text-center text-[15.5px] leading-snug text-ink">Ubica este código frente al lector del guardia para entrar.</p>
+        <div className="aspect-square w-full max-w-[min(88vw,40vh)] shrink-0">
           {qrValue && <QRCodeSVG value={qrValue} size={600} level="L" title="Código QR de tu cédula" className="h-auto w-full" />}
         </div>
         <div className="flex items-center gap-3">
@@ -360,57 +362,131 @@ function QrScreen({ wallet, onClose }: { wallet: UnlockedWallet; onClose: () => 
             Se renueva en <span className="tnum font-extrabold text-ink">{secondsLeft}</span> s. Sirve una sola vez.
           </p>
         </div>
+        <p className="flex items-center justify-center gap-2 text-[14px] font-medium text-ink-2">
+          <Sun className="size-4" /> Sube el brillo al máximo para que se lea mejor.
+        </p>
       </div>
+    </div>
+  );
+}
 
-      <p className="flex items-center justify-center gap-2 px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 text-[14px] font-medium text-ink-2">
-        <Sun className="size-4" /> Sube el brillo al máximo para que se lea mejor.
-      </p>
+type Section = "cedula" | "info";
+
+/**
+ * Barra de pestañas flotante, como la de la app oficial, pero solo con destinos que existen en el prototipo:
+ * la cédula, la información (qué es y dónde se acepta) y el ingreso del personal que verifica.
+ */
+function TabBar({ section, onSection }: { section: Section; onSection: (s: Section) => void }) {
+  const tab = "flex w-[104px] flex-col items-center gap-1 rounded-[18px] py-1.5 text-[12px] font-medium";
+  const on = `${tab} bg-[#fbe8e7] text-[#c2352b]`;
+  const off = `${tab} text-ink-2 hover:text-ink`;
+  return (
+    <nav
+      aria-label="Secciones"
+      className="mx-auto mt-3 flex h-[68px] max-w-[420px] items-center justify-around rounded-[24px] bg-white px-2 shadow-[0_2px_14px_rgba(20,30,60,.10)]"
+    >
+      <button type="button" onClick={() => onSection("cedula")} aria-current={section === "cedula" ? "page" : undefined} className={section === "cedula" ? on : off}>
+        <IdCard className="size-[22px]" aria-hidden />
+        Mi cédula
+      </button>
+      <button type="button" onClick={() => onSection("info")} aria-current={section === "info" ? "page" : undefined} className={section === "info" ? on : off}>
+        <Info className="size-[22px]" aria-hidden />
+        Información
+      </button>
+      <Link to="/login" className={off}>
+        <ScanLine className="size-[22px]" aria-hidden />
+        Personal
+      </Link>
+    </nav>
+  );
+}
+
+function DataRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-line">
+      <dt className="text-ink">{label}</dt>
+      <dd className="font-semibold text-ink">{children}</dd>
     </div>
   );
 }
 
 /** La cédula abierta: el estado, el documento y el acceso al QR, que se genera sin conexión tras confirmar el PIN. */
-export function CedulaView({ wallet, sealed }: { wallet: UnlockedWallet; sealed: SealedWallet }) {
+export function CedulaView({ wallet, sealed, onLock }: { wallet: UnlockedWallet; sealed: SealedWallet; onLock: () => void }) {
   const [stage, setStage] = useState<"home" | "pin" | "qr">("home");
+  const [section, setSection] = useState<Section>("cedula");
 
-  // Disposición de la app oficial: el carnet, sus datos en filas y «Compartir identidad» abajo. Solo se
-  // muestran datos que trae la cédula del prototipo (no tiene vencimiento ni número de documento).
+  function showSection(next: Section) {
+    setSection(next);
+    window.scrollTo({ top: 0 });
+  }
+
   return (
-    <div className="mx-auto flex w-full max-w-[420px] flex-col gap-4">
-      <CedulaCard identity={wallet.identity} photo={wallet.credential.photo} />
+    <div className="flex w-full flex-col">
+      {section === "cedula" ? (
+        // Disposición de la app oficial: el título y la fecha, el carnet, sus datos en filas y «Compartir identidad»
+        // abajo, sobre la barra de pestañas. Solo se muestran datos que trae la cédula del prototipo (no tiene
+        // vencimiento ni número de documento).
+        <>
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-[-.01em] text-ink">Cédula de Identidad</h1>
+          <p className="tnum mt-1 text-[14px] text-ink-2">Última actualización el {documentDate(wallet.identity.issuedAt)}</p>
+          <div className="mt-4">
+            <CedulaCard identity={wallet.identity} photo={wallet.credential.photo} />
+          </div>
+          <dl className="mt-5 text-[15.5px]">
+            <DataRow label="Fecha de emisión">
+              <span className="tnum">{documentDate(wallet.identity.issuedAt)}</span>
+            </DataRow>
+            <DataRow label="RUN">
+              <span className="tnum">{formatRut(wallet.identity.rut)}</span>
+            </DataRow>
+            <DataRow label="Estado">
+              <span className="inline-flex items-center gap-2 text-ok">
+                <span className="size-2 rounded-full bg-ok" aria-hidden /> Activa
+              </span>
+            </DataRow>
+          </dl>
+        </>
+      ) : (
+        <>
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-[-.01em] text-ink">Información</h1>
+          <p className="mt-1 text-[14px] leading-5 text-ink-2">
+            Al compartir te pediremos tu PIN. El código funciona sin conexión y solo este teléfono puede generarlo.
+          </p>
+          <div className="mt-5 flex flex-col gap-3">
+            <QueEsEstoPanel />
+            <DondeSeAceptaPanel />
+            <DiferenciaClavePanel />
+          </div>
+          <AvisoNoOficial className="mt-6" />
+        </>
+      )}
 
-      <dl className="divide-y divide-line text-[15px]">
-        <div className="flex items-center justify-between gap-3 py-3">
-          <dt className="text-ink-2">Fecha de emisión</dt>
-          <dd className="tnum font-extrabold text-ink">{documentDate(wallet.identity.issuedAt)}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-3 py-3">
-          <dt className="text-ink-2">RUN</dt>
-          <dd className="tnum font-extrabold text-ink">{formatRut(wallet.identity.rut)}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-3 py-3">
-          <dt className="text-ink-2">Estado</dt>
-          <dd className="inline-flex items-center gap-2 font-extrabold text-ok">
-            <span className="size-2 rounded-full bg-ok" aria-hidden /> Activa
-          </dd>
-        </div>
-      </dl>
-      <p className="text-[14px] leading-5 text-ink-2">
-        Al compartir te pediremos tu PIN. El código funciona sin conexión y solo este teléfono puede generarlo.
-      </p>
-
-      <div className="fixed inset-x-0 bottom-0 z-40 bg-paper/95 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-        <button onClick={() => setStage("pin")} className="btn btn-primary btn-lg mx-auto flex w-full max-w-[420px] rounded-full">
-          <QrCode className="size-5" />
-          <Nfc className="size-5 -ml-1" aria-hidden />
-          Compartir identidad
-        </button>
-      </div>
-
-      <div className="mt-2 flex flex-col gap-3">
-        <QueEsEstoPanel />
-        <DondeSeAceptaPanel />
-        <DiferenciaClavePanel />
+      {/* Abajo, fijos: compartir y bloquear (en la pestaña de la cédula) y las pestañas. El degradado evita que el
+          texto que pasa por detrás se cruce con los botones. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-paper via-paper/95 to-transparent px-3.5 pb-[max(16px,env(safe-area-inset-bottom))] pt-8">
+        {section === "cedula" && (
+          <div className="mx-auto flex max-w-[392px] items-center gap-3.5 px-1.5">
+            <button
+              onClick={() => setStage("pin")}
+              className="flex h-[58px] min-w-0 flex-1 items-center gap-3.5 rounded-full bg-brand pl-1.5 pr-5 text-[17px] font-semibold text-white shadow-cta hover:bg-brand-strong"
+            >
+              <span className="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-white text-brand" aria-hidden>
+                <QrCode className="size-[22px]" />
+                <Nfc className="-ml-0.5 size-4" />
+              </span>
+              Compartir identidad
+            </button>
+            <button
+              onClick={onLock}
+              aria-label="Bloquear"
+              title="Bloquear"
+              className="grid size-[58px] shrink-0 place-items-center rounded-full border-2 border-brand bg-white text-brand hover:bg-tint"
+            >
+              <Lock className="size-6" />
+            </button>
+          </div>
+        )}
+        <TabBar section={section} onSection={showSection} />
       </div>
 
       {stage === "pin" && <PinGate sealed={sealed} onConfirmed={() => setStage("qr")} onCancel={() => setStage("home")} />}
